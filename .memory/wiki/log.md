@@ -715,4 +715,17 @@ o DBeaver abre uma aba de resultado por comando, e quem roda o script inteiro l�
 Diagnóstico com `count(*) FILTER (...)`: 8 ativos, 4 no corte. As outras 4 eram de um aluno
 recadastrado às 16:09 na conta nova, conferidas contra `list_faces` e o bucket. O `DELETE` final
 protegeu também pelos 4 FaceIds da coleção nova (`NOT IN`), além da data. Resultado: 4 linhas
-apagadas, e banco e AWS batem (4 ↔ 4 ↔ 4).
+apagadas, e banco e AWS batem (4 ↔ 4 ↔ 4). Mergeado como **PR #155**.
+
+## 2026-11-30 — Advisories de dependências (Security Scan vermelho)
+
+A PR #155 mostrou o Security Scan vermelho, e ele já estava assim na `main` pelo menos desde a
+run agendada de 2026-11-16. Corrigido na branch `fix/deps-advisories-2026-11`:
+
+- **pip-audit**: 21 → 0. PyJWT 2.15.1, urllib3 2.8.0, certifi 2026.10.23, dnspython 2.9.2.
+  970 testes verdes, `pip check` limpo.
+- **npm audit**: 30 → 0 fora da allowlist. Overrides na mesma major para 10 pacotes, mais 2
+  advisories aceitas na allowlist (`decode-uri-component` e `zod`). `tsc` verde e
+  `expo export --platform android` gerando o bundle. **Não testado em aparelho.**
+
+Detalhe e critérios em [[seguranca.md]], seção "Dívida de dependências".

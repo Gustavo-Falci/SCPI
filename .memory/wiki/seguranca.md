@@ -151,6 +151,31 @@ Ver a assimetria push/PR vs agendado em [[bugs.md]].
   que exige compilar código não confiável. O `fixAvailable` do npm sugere downgrade absurdo
   (expo 46) — ignorar.
 
+### Rodada de 2026-11-30 (Security Scan vermelho desde pelo menos 2026-11-16)
+
+- **pip-audit**: 21 vulns em 4 pacotes. PyJWT 2.13.0 → **2.15.1** (15 advisories; PYSEC-2026-4141
+  e -4183 só fecham na 2.15.0), urllib3 → 2.8.0, certifi → 2026.10.23, dnspython → 2.9.2.
+  Critério: versão com **≥4 semanas** de publicada (supply chain, ver o caso do fastapi
+  0.136.3). Por isso o certifi foi para 2026.10.23 e não para 2026.11.20.
+- **npm audit**: 30 advisories high+, quase todas resolvidas por `overrides` na mesma major
+  (xmldom 0.8/0.9, node-forge, shell-quote — a crítica —, brace-expansion 1/5, js-yaml 3/4,
+  browserslist, compression, source-map-js).
+- **Armadilha:** o `npm audit` mostra uma faixa por advisory juntando todas as majors. Override
+  de uma major só (ex.: `js-yaml@4`) pode continuar acusado pela faixa da outra major. Depois de
+  aplicar override, rodar o gate de novo antes de dar como resolvido.
+- **Duas foram para a allowlist do gate** (`.github/scripts/npm-audit-gate.mjs`), cada uma com
+  motivo e condição de remoção:
+  - `decode-uri-component` GHSA-qr28-fpjm-wq7f: a correção (0.5.1) é **ESM puro**, e o
+    `query-string@7` do expo-router faz `require` e chama o retorno como função. O override
+    quebraria a navegação em runtime.
+  - `zod` GHSA-mrhx-c7xc-m3w5: a correção só existe no zod 4; quem usa é só o `@expo/cli`
+    (nenhum código do app importa zod).
+- A justificativa do `image-size` foi corrigida: a 2.0.3 **existe** desde 2026-09; quem trava
+  é o metro do SDK 55, que pede `^1.0.2`.
+- **Editar a allowlist exige permissão explícita**: o classificador do auto mode bloqueia a
+  edição como "Undermining Oversight". O Gustavo liberou uma vez via `/permissions`, com a
+  regra `Edit(.github/scripts/npm-audit-gate.mjs)`.
+
 ## Itens sem prazo
 
 TLS interno entre serviços (fora do escopo de código), pentest externo anual, rotação das
