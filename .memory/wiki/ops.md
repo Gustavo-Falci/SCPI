@@ -38,6 +38,13 @@ sudo systemctl restart scpi-api
 
 - **Restart é obrigatório** após mudança em `requirements.txt` ou em código Python — os
   workers mantêm os módulos em memória.
+- **`error: externally-managed-environment` no `pip install`** = venv não ativado: o pip do
+  Ubuntu 24 (PEP 668) recusa instalar no Python do sistema. Aconteceu em 2026-11-30 porque o
+  bloco foi repassado resumido (`cd BackEnd && pip install …`), sem o `source`. Saída:
+  `/opt/scpi/venv/bin/pip install -r requirements.txt --upgrade`, que não depende de ativar.
+  **Nunca** `--break-system-packages`: instalaria fora do venv e a API, que roda pelo venv,
+  continuaria com a versão antiga. Também: o venv fica em `/opt/scpi/venv`, não em
+  `BackEnd/venv` — `source venv/bin/activate` só funciona a partir de `/opt/scpi`.
 - **Prod não roda uvicorn direto**: a unit sobe
   `gunicorn -w 4 -b 0.0.0.0:8000 -k uvicorn_worker.UvicornWorker api:app`. Notas de release
   do uvicorn sobre supervisor/workers/SIGHUP **não se aplicam**.

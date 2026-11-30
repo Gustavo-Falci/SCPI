@@ -729,3 +729,9 @@ run agendada de 2026-11-16. Corrigido na branch `fix/deps-advisories-2026-11`:
   `expo export --platform android` gerando o bundle. **Não testado em aparelho.**
 
 Detalhe e critérios em [[seguranca.md]], seção "Dívida de dependências".
+
+Mergeado como **PR #156** (CI todo verde, inclusive os dois audits). **Deploy de #155 + #156
+em 2026-11-30, 20:13 UTC.** O primeiro `pip install` falhou com `externally-managed-environment`:
+eu tinha repassado o deploy resumido, sem ativar o venv. Corrigido com o venv ativado e
+registrado em [[ops.md]], seção Deploy. Saída: `/health` com `database: ok` e os 4 workers
+logando `AWS Rekognition: conectado.` / `AWS S3: conectado.`.

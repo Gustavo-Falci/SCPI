@@ -21,8 +21,17 @@ Pendências, em ordem:
 - [x] ~~Avisar os alunos~~: **não precisa**, nenhuma instituição usa o sistema hoje
       (decisão do Gustavo, 2026-11-30).
 - [x] ~~Texto LGPD~~: política **v1.1** com `us-east-2` (Ohio) no app, no `privacy.html` e no
-      DPIA. Ver [[lgpd.md]]. Deploy: backend + portal (`git pull` + restart); o texto do app
-      só aparece no próximo build/update do EAS.
+      DPIA. Ver [[lgpd.md]].
+- [x] ~~Security Scan vermelho~~: advisories corrigidas na **PR #156** (PyJWT 2.15.1 e mais 3
+      pacotes Python; overrides npm; `decode-uri-component` e `zod` na allowlist). Ver
+      [[seguranca.md]].
+- [x] ~~Deploy~~: **#155 e #156 em produção em 2026-11-30 às 20:13 UTC**. `pip install` no venv
+      + restart; `/health` ok, os 4 workers conectados no Rekognition e no S3 sem erro.
+- [ ] **Conferir em produção**: `curl -s https://api.scpi.me/politica-privacidade` deve dar
+      `"versao":"1.1"`, e o login no portal valida o PyJWT 2.15.1. Não foi confirmado na sessão.
+- [ ] **Build/update do EAS** para o app levar o texto novo do consentimento e os overrides
+      npm. Antes, abrir em dev client: os overrides (`@xmldom`, `node-forge`, `shell-quote`)
+      só foram verificados por `tsc` e `expo export`, **não em aparelho**.
 
 ## ✅ Liveness: o bypass foi FECHADO — mas com um teste faltando
 
