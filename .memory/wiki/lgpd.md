@@ -68,3 +68,11 @@ Módulos: `BackEnd/infra/export_pdf.py`, `export_zip.py`, `export_integridade.py
   responsável para menores, minuta de DPA.
 - DPIA registra a transferência internacional e a geo derivada pelo Sentry — ver
   [[seguranca.md]].
+- **Política v1.1 (2026-11-30): região da AWS.** Com a troca de conta, os dados passaram para
+  `us-east-2` (Ohio). DPIA, texto de consentimento do app (`consent-card.tsx`) e
+  `portal/privacy.html` foram corrigidos, e `POLITICA_PRIVACIDADE_VERSAO` subiu de `1.0` para
+  `1.1`. O motivo de subir a versão em vez de só trocar o texto: a trilha registra a versão
+  aceita, e "1.0" tem que continuar significando o texto que dizia Virgínia. O custo foi zero,
+  porque nenhuma instituição usava o sistema e ninguém teve que aceitar de novo.
+  **Ordem de deploy livre**: o app lê a versão do backend (`politica.versao`) e só a repassa
+  no `politica_versao`, então app antigo com backend novo continua mandando a versão certa.

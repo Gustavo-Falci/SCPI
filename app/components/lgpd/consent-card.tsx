@@ -94,7 +94,7 @@ export function ConsentCard({
       <Text style={styles.consentBody}>
         Autorizo o SCPI a coletar e processar minha imagem facial para{" "}
         <Text style={styles.consentBodyStrong}>controle de presença nas aulas</Text>{" "}
-        (LGPD Art. 11, II, &apos;a&apos;). Dados armazenados em servidores AWS (us-east-1, EUA)
+        (LGPD Art. 11, II, &apos;a&apos;). Dados armazenados em servidores AWS (us-east-2, EUA)
         sob o DPA da AWS — LGPD Art. 33, II. O aceite é registrado com data, hora e endereço
         IP para fins de comprovação. Posso revogar este consentimento a qualquer momento pelo
         meu perfil.{" "}

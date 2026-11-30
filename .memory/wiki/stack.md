@@ -118,6 +118,8 @@ Pontos do schema que carregam decisão:
 - Auth: `ACCESS_TOKEN_EXPIRE_MINUTES`, `ALLOWED_ORIGINS`, `AUTH_COOKIE_DOMAIN`,
   `ENVIRONMENT` (`production` liga HSTS, `Secure` e desliga `/docs`).
 - AWS: `AWS_ACCESS_KEY_ID/SECRET_ACCESS_KEY/REGION`, `BUCKET_NAME`, `COLLECTION_ID`.
+  Defaults `us-east-2` / `faces-sala-aula-2026` / `sala_de_aula` desde a troca de conta de
+  2026-11-30. Ver [[ops.md]], seção AWS.
 - Câmera: `CAMERA_INDEX`, `CAMERA_SERVICE_TOKEN`, `FACE_MATCH_THRESHOLD_SALA` (default 90),
   `FACE_MODEL_PATH`, `BURST_FRAMES`/`BURST_MIN_MATCHES`/`BURST_DURACAO_S`,
   `LIVENESS_POSE_STD_MIN`, `ENABLE_TEXTURE`, `TEXTURE_MODEL_PATH`, `TEXTURE_LIVENESS_MIN`.

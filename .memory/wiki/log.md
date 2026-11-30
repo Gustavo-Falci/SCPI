@@ -674,3 +674,45 @@ cinco lotes, PRs #122, #123, #124, #126 e #128. O que fica de regra permanente p
 está no [[hot.md]], em "Próximos passos": modelo declarado por `responses={200: ...}` herdando
 `RespostaBase`, mais teste de handler passando por `assert_resposta_conforme`. O guarda reprova
 quem esquecer.
+
+## 2026-11-30 — Troca de conta AWS: região us-east-2, coleção nova, biometria perdida
+
+O Gustavo criou uma conta AWS nova, trocou as chaves no `.env` e criou o bucket
+`faces-sala-aula-2026`. Testei com um script avulso (fora do repo, só leitura mais um
+put/delete de objeto temporário). Três problemas, um depois do outro:
+
+1. **S3 "no identity-based policy allows"**: o usuário IAM `SCPI` não tinha política. A primeira
+   política foi criada em IAM → Policies, mas **não anexada**, e o erro continuou idêntico.
+   Resolvido anexando a inline `SCPI-Biometria-S3-Rekognition`.
+2. **Rekognition "explicit deny in a service control policy"**: SCP de uma Organization
+   (conta gestora `…6963`). Parecia bloqueio total do serviço, mas o bucket tinha saído em
+   **`us-east-2`**, e lá o Rekognition responde normalmente: a SCP restringe **região**.
+   `AWS_REGION` mudou para `us-east-2` no `.env` local. Bucket e Rekognition precisam estar na
+   mesma região de qualquer forma, porque o `index_faces` lê a foto direto do S3.
+3. **Coleção `sala_de_aula` inexistente**: criada à mão com `create_collection` (modelo 7.0).
+   Nenhum código cria a coleção.
+
+Produção atualizada pelo Gustavo. **Não há migração**: a conta antiga ficou inacessível, junto
+com todas as fotos e FaceIds. Consequência no banco: as linhas ativas de `Colecao_Rostos` apontam
+para recursos que não existem e escondem o problema (app acha que o cadastro está completo,
+portal não lista o aluno como "sem biometria"). SQL de limpeza em
+`ops/sql/limpar_rostos_conta_aws_antiga.sql`, com DELETE em vez de revogação para não gravar
+`revogacao` falsa na trilha LGPD.
+
+Documentação: defaults de `core/config.py` (`us-east-2`, `faces-sala-aula-2026`), `README.md`,
+`.env.example`, `docs/lgpd/dpia.md` e as páginas [[ops.md]], [[stack.md]], [[lgpd.md]] e
+[[biometria-camera.md]].
+
+Na mesma sessão, o Gustavo pediu para atualizar o texto LGPD, e saiu a **política v1.1**:
+`us-east-2 (Ohio)` em `consent-card.tsx` e `privacy.html`, `POLITICA_PRIVACIDADE_VERSAO`
+`1.0` → `1.1`, vigência `2026-11-30`. Subi a versão em vez de só trocar o texto para que
+"1.0" na trilha continue significando o texto com Virgínia. Sem instituição usando, não houve
+custo de novo aceite. Também decidido: **não avisar alunos** do recadastro, pelo mesmo motivo.
+
+**Limpeza rodada no DBeaver, no mesmo dia.** A primeira execução mostrou "Updated Rows 0", e
+não era falha do filtro: era a aba do `ROLLBACK` do script. Lição para os SQLs de `ops/sql/`:
+o DBeaver abre uma aba de resultado por comando, e quem roda o script inteiro lê a última aba.
+Diagnóstico com `count(*) FILTER (...)`: 8 ativos, 4 no corte. As outras 4 eram de um aluno
+recadastrado às 16:09 na conta nova, conferidas contra `list_faces` e o bucket. O `DELETE` final
+protegeu também pelos 4 FaceIds da coleção nova (`NOT IN`), além da data. Resultado: 4 linhas
+apagadas, e banco e AWS batem (4 ↔ 4 ↔ 4).
