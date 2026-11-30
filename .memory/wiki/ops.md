@@ -78,6 +78,36 @@ pg_dump -h 127.0.0.1 -U scpi -d scpi -t tabela1 -t tabela2 -f ~/dump-$(date +%F)
 Ruídos inofensivos no load: `transaction_timeout` (param só PG17+, o server é PG16) e
 `already exists` das auxiliares.
 
+## AWS — conta nova desde 2026-11-30
+
+A conta AWS foi trocada em 2026-11-30, e não houve migração: **não há mais acesso à conta
+antiga**. Fotos e vetores biométricos de lá ficaram inacessíveis.
+
+| Item | Valor |
+|---|---|
+| Usuário IAM | `SCPI` (chaves no `.env` da raiz e no de `/opt/scpi`) |
+| Política | inline `SCPI-Biometria-S3-Rekognition`, só as ações que o código chama |
+| Região | **`us-east-2`** (era `us-east-1`) |
+| Bucket | `faces-sala-aula-2026` (em `us-east-2`) |
+| Coleção | `sala_de_aula`, criada à mão em 2026-11-30, modelo de face 7.0 |
+
+- **`us-east-1` está bloqueada por SCP da Organization** a que a conta pertence: o Rekognition
+  responde `AccessDeniedException ... with an explicit deny in a service control policy`. Isso
+  não se resolve com IAM; política do usuário não passa por cima de SCP. Em `us-east-2` o mesmo
+  usuário funciona.
+- **Bucket e Rekognition têm que estar na MESMA região**: o `index_faces` lê a foto direto do S3
+  (`Image.S3Object`).
+- **"no identity-based policy allows"** = a política não está ANEXADA ao usuário. Criar em
+  IAM → Policies não anexa nada. Foi o que aconteceu na primeira tentativa.
+- **A coleção não é criada pelo código.** Em conta nova, rodar `create_collection` uma vez antes
+  do primeiro cadastro de rosto, senão o `index_faces` falha.
+- **A API sobe "saudável" com AWS quebrada**: `_check_aws_connectivity` (`api.py:81`) só loga
+  warning. O `/health` não olha AWS. O erro só aparece quando alguém cadastra rosto.
+- O usuário `SCPI` **não tem permissão de IAM**: não dá para listar as próprias políticas pela
+  chave. Diagnóstico de permissão é pelo texto do `AccessDenied`.
+- Rostos ativos no banco que apontam para a conta antiga: limpeza em
+  `ops/sql/limpar_rostos_conta_aws_antiga.sql`. Ver [[biometria-camera.md]].
+
 ## Monitoramento
 
 Três camadas, com janelas diferentes de propósito:

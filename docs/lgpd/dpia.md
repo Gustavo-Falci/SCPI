@@ -21,7 +21,7 @@ O SCPI realiza reconhecimento facial de alunos para automatizar o controle de pr
 | Dado | Origem | Destino | Retenção |
 |------|--------|---------|----------|
 | Nome, e-mail, RA | Cadastro admin | PostgreSQL | Vínculo + 5 anos |
-| Imagem facial (foto) | App mobile (upload) | AWS S3 (us-east-1) | Até revogação |
+| Imagem facial (foto) | App mobile (upload) | AWS S3 (us-east-2) | Até revogação |
 | Vetor biométrico | AWS Rekognition (indexação) | AWS Rekognition Collection | Até revogação |
 | face_id, external_image_id, s3_path | AWS Rekognition response | PostgreSQL (Colecao_Rostos) | Até revogação |
 | Timestamp de presença | Reconhecimento em tempo real | PostgreSQL (Presencas) | 5 anos |
@@ -38,7 +38,7 @@ O SCPI realiza reconhecimento facial de alunos para automatizar o controle de pr
 | Dados biométricos (foto, vetor) | Art. 11, II, 'a' — consentimento explícito |
 | Registros de presença | Art. 7, V — execução de contrato educacional |
 | Logs de auditoria (IP, e-mail mascarado) | Art. 7, II — obrigação legal (segurança) |
-| Transferência internacional (AWS us-east-1) | Art. 33, II — DPA da AWS |
+| Transferência internacional (AWS us-east-2) | Art. 33, II — DPA da AWS |
 
 ---
 
@@ -51,7 +51,7 @@ O SCPI realiza reconhecimento facial de alunos para automatizar o controle de pr
 | Exposição de nomes em logs | Alta (corrigido) | Baixo | Mascaramento nos logs de reconhecimento (Task 2) |
 | Logs indefinidos violando retenção | Alta (corrigido) | Médio | TimedRotatingFileHandler 90 dias (Task 3) |
 | Acentos corrompendo ExternalImageId | Alta (corrigido) | Médio | unicodedata.normalize NFKD (utils.py) |
-| Consentimento sem informar transferência int. | Alta (corrigido) | Alto | Texto atualizado com us-east-1 + DPA (Task 5) |
+| Consentimento sem informar transferência int. | Alta (corrigido) | Alto | Texto informa a região AWS + DPA (Task 5; região corrigida para us-east-2 na política v1.1) |
 | Ausência de política de privacidade | Alta (corrigido) | Alto | portal/privacy.html publicado (Task 7) |
 | Reconhecimento facial sem consentimento | Baixa | Crítico | Consentimento obrigatório antes do cadastro facial |
 | Brute force no login | Média | Médio | Rate limiting 10/min + senha bcrypt |
@@ -76,7 +76,10 @@ O SCPI realiza reconhecimento facial de alunos para automatizar o controle de pr
 ## 6. Transferência Internacional
 
 - **Processador:** Amazon Web Services, Inc.
-- **Região:** us-east-1 (Virgínia do Norte, EUA)
+- **Região:** us-east-2 (Ohio, EUA) desde 2026-11-30. Antes era us-east-1 (Virgínia do
+  Norte, EUA), em outra conta AWS. A troca de conta não migrou dados: as fotos e os
+  vetores da conta antiga ficaram lá, sem acesso. País e base legal não mudaram.
+  Texto de consentimento do app e `portal/privacy.html` atualizados na política v1.1.
 - **Base legal:** LGPD Art. 33, II — cláusulas contratuais padrão (DPA da AWS)
 - **DPA da AWS:** https://aws.amazon.com/agreement/ (Data Processing Addendum)
 - **Certificações AWS:** ISO 27001, SOC 2 Type II, PCI DSS

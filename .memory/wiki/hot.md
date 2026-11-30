@@ -2,7 +2,27 @@
 
 *Contexto imediato. Atualizar ao fim de toda sessão.*
 
-**Última atualização: 2026-08-24.**
+**Última atualização: 2026-11-30.**
+
+## 🔴 Troca de conta AWS (2026-11-30): biometria de todos os alunos perdida
+
+Conta AWS nova, **sem migração**: não há mais acesso à conta antiga. Região agora é
+**`us-east-2`**, porque uma SCP da Organization nega o Rekognition em `us-east-1`. Bucket
+`faces-sala-aula-2026`, coleção `sala_de_aula` criada vazia. Conexão testada ponta a ponta
+(S3 listar/gravar/ler/presigned/apagar + Rekognition) e **produção já está com o `.env` novo**.
+Detalhe em [[ops.md]], seção AWS.
+
+Pendências, em ordem:
+
+- [x] ~~Limpar rostos da conta antiga~~: **feito em 2026-11-30**. 4 linhas apagadas (as da
+      conta antiga); ficaram as 4 de um aluno recadastrado na conta nova às 16:09, conferidas
+      contra a coleção e o bucket novos. Banco e AWS batem: 4 ativos ↔ 4 FaceIds ↔ 4 fotos.
+      Por que DELETE e não revogação: [[biometria-camera.md]].
+- [x] ~~Avisar os alunos~~: **não precisa**, nenhuma instituição usa o sistema hoje
+      (decisão do Gustavo, 2026-11-30).
+- [x] ~~Texto LGPD~~: política **v1.1** com `us-east-2` (Ohio) no app, no `privacy.html` e no
+      DPIA. Ver [[lgpd.md]]. Deploy: backend + portal (`git pull` + restart); o texto do app
+      só aparece no próximo build/update do EAS.
 
 ## ✅ Liveness: o bypass foi FECHADO — mas com um teste faltando
 

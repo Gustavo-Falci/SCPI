@@ -5,9 +5,13 @@ from dotenv import load_dotenv, find_dotenv
 load_dotenv(find_dotenv())
 
 # Configurações AWS
-AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
+# Região us-east-2 desde a troca de conta AWS (2026-11-30). Na conta atual uma
+# SCP da Organization nega o Rekognition em us-east-1 (AccessDenied "explicit
+# deny in a service control policy"). O bucket precisa estar na MESMA região do
+# Rekognition: o index_faces lê a foto direto do S3.
+AWS_REGION = os.getenv("AWS_REGION", "us-east-2")
 COLLECTION_ID = os.getenv("COLLECTION_ID", "sala_de_aula")
-BUCKET_NAME = os.getenv("BUCKET_NAME", "faces-sala-aula-2025")
+BUCKET_NAME = os.getenv("BUCKET_NAME", "faces-sala-aula-2026")
 
 # ---------------------------------------------------------------------------
 # Threshold de reconhecimento facial (similaridade mínima 0-100).
@@ -45,6 +49,8 @@ if not SCPI_EXPORT_HMAC_KEY:
 # que é exatamente o que se precisa provar num questionamento sobre consentimento.
 # Bump = editar portal/privacy.html + trocar as duas constantes abaixo.
 # ---------------------------------------------------------------------------
-POLITICA_PRIVACIDADE_VERSAO = "1.0"
-POLITICA_PRIVACIDADE_VIGENCIA = "2026-07-30"
+# 1.1 (2026-11-30): região da AWS passou de us-east-1 (Virgínia) para us-east-2
+# (Ohio) com a troca de conta. País e base legal (Art. 33, II) não mudaram.
+POLITICA_PRIVACIDADE_VERSAO = "1.1"
+POLITICA_PRIVACIDADE_VIGENCIA = "2026-11-30"
 SCPI_PRIVACY_URL = os.getenv("SCPI_PRIVACY_URL", "")

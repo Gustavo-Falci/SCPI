@@ -380,9 +380,9 @@ python scripts/camera_token.py revogar --id <id>
 | Variável | Descrição | Exemplo |
 |---|---|---|
 | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | Credenciais AWS | `AKIA...` |
-| `AWS_REGION` | Região AWS | `us-east-1` |
+| `AWS_REGION` | Região AWS — a mesma do bucket; `us-east-1` é bloqueada na conta atual | `us-east-2` |
 | `COLLECTION_ID` | Coleção Rekognition | `sala_de_aula` |
-| `BUCKET_NAME` | Bucket S3 das fotos | `faces-sala-aula-2025` |
+| `BUCKET_NAME` | Bucket S3 das fotos | `faces-sala-aula-2026` |
 | `RESEND_API_KEY` | Chave Resend | `re_...` |
 | `RESEND_FROM_EMAIL` | Remetente | `SCPI <noreply@dominio>` |
 | `ADMIN_NOME` / `ADMIN_EMAIL` / `ADMIN_SENHA` | Bootstrap do usuário admin | — |

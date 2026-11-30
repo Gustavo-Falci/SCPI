@@ -20,6 +20,29 @@ Regras:
 - Face legada com ID em formato de nome é **recusada explicitamente** — não casa com nada em
   silêncio.
 
+### Troca de conta AWS (2026-11-30): toda biometria anterior se perdeu
+
+A coleção e o bucket novos nasceram vazios, e a conta antiga ficou inacessível (detalhe em
+[[ops.md]], seção AWS). **Todo aluno precisa recadastrar os 4 ângulos.** O perigo é que o banco
+não sabe disso: as linhas ativas de `Colecao_Rostos` continuam com FaceId e `s3_path`
+da conta antiga. Enquanto existirem:
+
+- `/alunos/status-angulos-face` devolve `completo=true`, e o app **não pede recadastro**;
+- o aluno **não aparece** no filtro "sem biometria" do portal (`repositories/alunos.py`
+  procura linha com `revogado_em IS NULL`);
+- a câmera não reconhece ninguém, e a falta vira **falta silenciosa**;
+- a foto do perfil é URL presigned para objeto que não existe, e o dossiê LGPD sai sem fotos
+  (`get_object` falha e só loga).
+
+Recadastrar funciona mesmo com a linha velha, porque o `upsert_rosto` sobrescreve por
+`(aluno_id, angulo)`, e apagar o FaceId e o objeto antigos é best-effort. O problema é o
+aluno **saber** que precisa recadastrar.
+
+Limpeza: `ops/sql/limpar_rostos_conta_aws_antiga.sql` (DBeaver, termina em ROLLBACK).
+**DELETE da linha, não revogação**: `DELETE /aluno/biometria` grava `revogacao` na trilha
+LGPD, e o aluno não revogou nada. Corte por `consentimento_data`, porque o upsert não mexe em
+`data_indexacao`.
+
 ## Liveness passivo — implementado 2026-07-15, validado em campo 2026-07-16
 
 Fecha o item M1 da auditoria. Abordagens interativas foram descartadas porque o produto é
